@@ -3,6 +3,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 import service
+from confusion_plot import confusion_png
 from preprocessing import ORDINAL
 
 st.set_page_config(page_title="Return Intelligence", page_icon="📦", layout="wide")
@@ -182,9 +183,9 @@ elif page == "Model Performance":
         col.metric(name, f"{value:.2%}", border=True)
     a, b = st.columns(2)
     with a:
-        st.write("**Confusion matrix (test set)**")
-        st.table(pd.DataFrame(service.bundle["confusion"], index=["Actual No Return", "Actual Return"],
-                              columns=["Pred. No Return", "Pred. Return"]))
+        png = confusion_png(service.bundle["confusion"])
+        st.image(png)
+        st.download_button("Download image (PNG)", png, "confusion_matrix.png", "image/png")
     res = pd.DataFrame(service.read("stages.json")["results"]).drop(columns="cm")
     with b:
         metric = st.selectbox("Compare by", ["F1", "CV F1", "Accuracy", "Precision", "Recall"])
